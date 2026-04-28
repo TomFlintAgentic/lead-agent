@@ -1,0 +1,16 @@
+# Environment variables — never commit API keys
+.env
+
+# Virtual environment
+venv/
+
+# Python cache files
+__pycache__/
+*.pyc
+*.pyo
+
+# VS Code settings
+.vscode/
+
+# Teaching guide (optional — remove this line if you want it on GitLab)
+teaching-guide.html

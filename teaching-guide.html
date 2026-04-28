@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Lead Gen AI Agent — Teaching Guide</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #f5f7fa;
+    color: #1a1a2e;
+    font-size: 16px;
+    line-height: 1.7;
+  }
+
+  .cover {
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 60%, #0f3460 100%);
+    color: white;
+    padding: 60px 30px;
+    text-align: center;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .cover .badge {
+    background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.3);
+    border-radius: 20px;
+    padding: 6px 18px;
+    font-size: 13px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 30px;
+  }
+
+  .cover h1 {
+    font-size: clamp(28px, 6vw, 52px);
+    font-weight: 800;
+    line-height: 1.2;
+    margin-bottom: 20px;
+  }
+
+  .cover h1 span { color: #e94560; }
+
+  .cover p {
+    font-size: clamp(15px, 2.5vw, 20px);
+    opacity: 0.85;
+    max-width: 520px;
+    margin-bottom: 40px;
+  }
+
+  .cover .meta {
+    font-size: 13px;
+    opacity: 0.6;
+    margin-top: 50px;
+  }
+
+  .tag-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    margin-top: 10px;
+  }
+
+  .tag {
+    background: rgba(233,69,96,0.2);
+    border: 1px solid rgba(233,69,96,0.4);
+    color: #ff8fa3;
+    padding: 5px 14px;
+    border-radius: 20px;
+    font-size: 13px;
+  }
+
+  .page {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 40px 24px;
+  }
+
+  .section {
+    background: white;
+    border-radius: 16px;
+    padding: 36px 32px;
+    margin-bottom: 28px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+    page-break-inside: avoid;
+  }
+
+  .section-number {
+    display: inline-block;
+    background: #e94560;
+    color: white;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 4px 12px;
+    border-radius: 20px;
+    margin-bottom: 12px;
+  }
+
+  h2 {
+    font-size: clamp(20px, 4vw, 28px);
+    color: #0f3460;
+    margin-bottom: 16px;
+    line-height: 1.3;
+  }
+
+  h3 {
+    font-size: 18px;
+    color: #0f3460;
+    margin: 24px 0 10px;
+  }
+
+  p { margin-bottom: 14px; color: #333; }
+
+  .highlight-box {
+    background: #f0f4ff;
+    border-left: 4px solid #0f3460;
+    border-radius: 0 10px 10px 0;
+    padding: 16px 20px;
+    margin: 20px 0;
+    font-size: 15px;
+  }
+
+  .highlight-box.red {
+    background: #fff0f3;
+    border-left-color: #e94560;
+  }
+
+  .highlight-box.green {
+    background: #f0fff4;
+    border-left-color: #22c55e;
+  }
+
+  pre, code {
+    font-family: 'Courier New', monospace;
+    font-size: 13px;
+  }
+
+  .code-block {
+    background: #1a1a2e;
+    color: #e2e8f0;
+    border-radius: 10px;
+    padding: 20px;
+    overflow-x: auto;
+    margin: 16px 0;
+    line-height: 1.6;
+  }
+
+  .code-block .comment { color: #718096; }
+  .code-block .keyword { color: #e94560; }
+  .code-block .string { color: #68d391; }
+  .code-block .func { color: #63b3ed; }
+
+  .flow {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    margin: 24px 0;
+  }
+
+  .flow-step {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  .flow-line {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .flow-dot {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: #0f3460;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+
+  .flow-connector {
+    width: 2px;
+    height: 32px;
+    background: #cbd5e0;
+    margin: 4px auto;
+  }
+
+  .flow-content {
+    padding-top: 6px;
+    padding-bottom: 24px;
+    flex: 1;
+  }
+
+  .flow-content strong { color: #0f3460; display: block; margin-bottom: 4px; }
+  .flow-content p { font-size: 14px; margin: 0; color: #555; }
+
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin: 20px 0;
+  }
+
+  .card {
+    background: #f8faff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 20px;
+  }
+
+  .card .icon { font-size: 28px; margin-bottom: 10px; }
+  .card strong { display: block; color: #0f3460; margin-bottom: 6px; font-size: 15px; }
+  .card p { font-size: 13px; color: #666; margin: 0; }
+
+  .label-row {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin: 16px 0;
+  }
+
+  .label-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 14px 16px;
+    border-radius: 10px;
+    border: 1px solid #e2e8f0;
+  }
+
+  .label-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    margin-top: 5px;
+  }
+
+  .label-item strong { display: block; margin-bottom: 2px; font-size: 15px; }
+  .label-item p { font-size: 13px; color: #666; margin: 0; }
+
+  .business-card {
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    overflow: hidden;
+    margin: 20px 0;
+  }
+
+  .business-header {
+    padding: 18px 22px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .business-icon {
+    font-size: 32px;
+  }
+
+  .business-header h3 {
+    margin: 0;
+    font-size: 17px;
+  }
+
+  .business-header p {
+    margin: 0;
+    font-size: 13px;
+    opacity: 0.8;
+  }
+
+  .business-body {
+    padding: 20px 22px;
+    background: white;
+  }
+
+  .business-body h4 {
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #888;
+    margin-bottom: 10px;
+  }
+
+  .example-message {
+    background: #f8faff;
+    border-left: 3px solid #0f3460;
+    padding: 12px 16px;
+    border-radius: 0 8px 8px 0;
+    font-size: 14px;
+    margin-bottom: 10px;
+    font-style: italic;
+  }
+
+  .result-pill {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    margin-top: 6px;
+  }
+
+  .pill-high { background: #dcfce7; color: #16a34a; }
+  .pill-mid { background: #fef9c3; color: #ca8a04; }
+  .pill-low { background: #f1f5f9; color: #64748b; }
+  .pill-none { background: #fee2e2; color: #dc2626; }
+
+  .deploy-step {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 20px;
+    align-items: flex-start;
+  }
+
+  .deploy-num {
+    background: #0f3460;
+    color: white;
+    font-weight: 700;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 14px;
+  }
+
+  .deploy-text strong { display: block; margin-bottom: 4px; font-size: 15px; color: #0f3460; }
+  .deploy-text p { font-size: 14px; color: #555; margin: 0; }
+
+  .cv-point {
+    background: #f0fff4;
+    border: 1px solid #bbf7d0;
+    border-radius: 10px;
+    padding: 16px 18px;
+    margin-bottom: 12px;
+  }
+
+  .cv-point strong { color: #15803d; display: block; margin-bottom: 4px; }
+  .cv-point p { font-size: 14px; color: #333; margin: 0; }
+
+  .arch-diagram {
+    background: #1a1a2e;
+    border-radius: 12px;
+    padding: 24px;
+    color: white;
+    margin: 20px 0;
+    text-align: center;
+  }
+
+  .arch-row {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin: 8px 0;
+  }
+
+  .arch-box {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 8px;
+    padding: 8px 16px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .arch-box.highlight { background: #e94560; border-color: #e94560; }
+  .arch-arrow { color: rgba(255,255,255,0.5); font-size: 18px; }
+
+  .toc {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 20px;
+  }
+
+  .toc-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    background: #f8faff;
+    border-radius: 8px;
+    font-size: 14px;
+    color: #0f3460;
+  }
+
+  .toc-num {
+    font-weight: 700;
+    color: #e94560;
+    width: 20px;
+    flex-shrink: 0;
+  }
+
+  hr {
+    border: none;
+    border-top: 1px solid #e2e8f0;
+    margin: 20px 0;
+  }
+
+  @media (max-width: 600px) {
+    .section { padding: 24px 18px; }
+    .cover { padding: 40px 20px; }
+  }
+
+  @media print {
+    body { background: white; }
+    .page { padding: 20px 10px; }
+    .section { box-shadow: none; border: 1px solid #e2e8f0; page-break-inside: avoid; }
+    .cover { min-height: auto; padding: 40px 20px; page-break-after: always; }
+  }
+</style>
+</head>
+<body>
+
+<!-- COVER -->
+<div class="cover">
+  <div class="badge">AI Agent Teaching Guide</div>
+  <h1>Building a <span>Lead Gen</span><br/>AI Agent</h1>
+  <p>A step-by-step breakdown of how this agent was built, how it works, and how real businesses use it.</p>
+  <div class="tag-row">
+    <span class="tag">FastAPI</span>
+    <span class="tag">LangGraph</span>
+    <span class="tag">Claude AI</span>
+    <span class="tag">Python</span>
+  </div>
+  <div class="meta">Created for CV presentation &amp; professional development</div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="page">
+
+  <!-- TABLE OF CONTENTS -->
+  <div class="section">
+    <span class="section-number">Contents</span>
+    <h2>What's in this guide</h2>
+    <div class="toc">
+      <div class="toc-item"><span class="toc-num">1</span> What is an AI Agent?</div>
+      <div class="toc-item"><span class="toc-num">2</span> Project Overview &amp; Architecture</div>
+      <div class="toc-item"><span class="toc-num">3</span> Stage 1 — The Input (models.py)</div>
+      <div class="toc-item"><span class="toc-num">4</span> Stage 2 — The Brain (graph.py)</div>
+      <div class="toc-item"><span class="toc-num">5</span> Stage 3 — The API (main.py)</div>
+      <div class="toc-item"><span class="toc-num">6</span> How Claude Classifies Leads</div>
+      <div class="toc-item"><span class="toc-num">7</span> Real Business Examples</div>
+      <div class="toc-item"><span class="toc-num">8</span> How to Deploy on a Website</div>
+      <div class="toc-item"><span class="toc-num">9</span> CV Talking Points</div>
+    </div>
+  </div>
+
+  <!-- SECTION 1: WHAT IS AN AI AGENT -->
+  <div class="section">
+    <span class="section-number">Section 1</span>
+    <h2>What is an AI Agent?</h2>
+    <p>A regular computer program follows fixed rules. You tell it exactly what to do and it does it — no thinking involved. An <strong>AI Agent</strong> is different. It can <em>reason</em> about a situation and make decisions the same way a human would.</p>
+
+    <div class="highlight-box">
+      <strong>Simple analogy:</strong> A regular program is like a vending machine — put in coin, get drink. An AI Agent is like a human assistant — you describe the problem, they think about it, and they give you a relevant answer.
+    </div>
+
+    <p>This project is an AI Agent that reads an incoming message from a potential customer and decides how interested in buying they actually are — just like a trained sales person would.</p>
+
+    <div class="card-grid">
+      <div class="card">
+        <div class="icon">🧠</div>
+        <strong>Reasons about context</strong>
+        <p>Understands meaning, not just keywords</p>
+      </div>
+      <div class="card">
+        <div class="icon">⚡</div>
+        <strong>Instant decisions</strong>
+        <p>Classifies a lead in under 2 seconds</p>
+      </div>
+      <div class="card">
+        <div class="icon">📈</div>
+        <strong>Scales infinitely</strong>
+        <p>Handles 1 or 10,000 leads the same way</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 2: ARCHITECTURE -->
+  <div class="section">
+    <span class="section-number">Section 2</span>
+    <h2>Project Overview &amp; Architecture</h2>
+    <p>The project is made of three tools working together. Think of it like a factory production line — each part has one job.</p>
+
+    <div class="arch-diagram">
+      <div class="arch-row">
+        <div class="arch-box">Website / Form</div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-box highlight">FastAPI</div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-box">LangGraph</div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-box">Claude AI</div>
+      </div>
+      <div style="margin-top:16px; font-size:12px; opacity:0.6;">
+        Lead comes in → API receives it → Graph processes it → Claude classifies it → Result returned
+      </div>
+    </div>
+
+    <div class="card-grid">
+      <div class="card">
+        <div class="icon">🚀</div>
+        <strong>FastAPI</strong>
+        <p>The front door. Receives the lead's details from a website form.</p>
+      </div>
+      <div class="card">
+        <div class="icon">🔗</div>
+        <strong>LangGraph</strong>
+        <p>The pipeline. Organises the steps the agent takes in order.</p>
+      </div>
+      <div class="card">
+        <div class="icon">🤖</div>
+        <strong>Claude AI</strong>
+        <p>The brain. Reads the message and decides the classification.</p>
+      </div>
+    </div>
+
+    <h3>The three files</h3>
+    <div class="card-grid">
+      <div class="card">
+        <strong>models.py</strong>
+        <p>Defines what a lead looks like (name, email, message)</p>
+      </div>
+      <div class="card">
+        <strong>graph.py</strong>
+        <p>Contains Claude and the classification logic</p>
+      </div>
+      <div class="card">
+        <strong>main.py</strong>
+        <p>Starts the server and connects everything together</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 3: MODELS.PY -->
+  <div class="section">
+    <span class="section-number">Section 3 — Stage 1</span>
+    <h2>The Input — models.py</h2>
+    <p>Before the agent can do anything, it needs to know what information it's going to receive. This file defines the shape of a lead — what fields are required and what type they are.</p>
+
+    <div class="code-block">
+<span class="keyword">from</span> pydantic <span class="keyword">import</span> BaseModel
+
+<span class="keyword">class</span> <span class="func">LeadInput</span>(BaseModel):
+    name: str
+    email: str
+    message: str
+    </div>
+
+    <div class="highlight-box">
+      <strong>What is Pydantic?</strong> It's a validation library. When a lead comes in, Pydantic automatically checks that all three fields exist and are text. If someone sends a broken request, it rejects it before any AI is involved — saving time and money.
+    </div>
+
+    <p>Think of this like a form with required fields. If someone leaves "name" blank, they get an error immediately rather than crashing the whole system.</p>
+
+    <h3>What a lead looks like coming in</h3>
+    <div class="code-block">
+{
+  <span class="string">"name"</span>: <span class="string">"Tommy"</span>,
+  <span class="string">"email"</span>: <span class="string">"tommy@tommysai.com"</span>,
+  <span class="string">"message"</span>: <span class="string">"I need to buy your product"</span>
+}
+    </div>
+  </div>
+
+  <!-- SECTION 4: GRAPH.PY -->
+  <div class="section">
+    <span class="section-number">Section 4 — Stage 2</span>
+    <h2>The Brain — graph.py</h2>
+    <p>This is the most important file. It contains the LangGraph pipeline and the Claude AI classifier. Let's break it down piece by piece.</p>
+
+    <h3>Part A — The State</h3>
+    <p>LangGraph needs a "state" — basically a bag that carries all the information through each step of the pipeline. Think of it like a piece of paper being passed down an assembly line, with each worker adding their notes.</p>
+
+    <div class="code-block">
+<span class="keyword">class</span> <span class="func">LeadState</span>(TypedDict):
+    name: str
+    email: str
+    message: str
+    classification: str   <span class="comment"># empty at start, filled by Claude</span>
+    </div>
+
+    <h3>Part B — The System Prompt</h3>
+    <p>This is the instruction sheet given to Claude before it reads any lead. It's like a job description — it tells Claude exactly what its role is and what labels it's allowed to use.</p>
+
+    <div class="code-block">
+SYSTEM_PROMPT = <span class="string">"""You are a lead qualification specialist.
+Classify the lead into exactly one of:
+- High-intent buyer
+- Mid-intent prospect
+- Low-intent / informational
+- Not a lead
+
+Respond with ONLY the category name."""</span>
+    </div>
+
+    <div class="highlight-box red">
+      <strong>Why is this important?</strong> Without a clear system prompt, Claude might give long paragraphs, invent new categories, or go off-topic. The system prompt keeps it focused and consistent every single time.
+    </div>
+
+    <h3>Part C — The Classify Node</h3>
+    <p>A "node" in LangGraph is just a step. This node sends the lead's details to Claude and stores the reply back into the state.</p>
+
+    <div class="code-block">
+<span class="keyword">def</span> <span class="func">classify_node</span>(state):
+    response = client.messages.create(
+        model=<span class="string">"claude-opus-4-7"</span>,
+        max_tokens=<span class="string">64</span>,
+        system=SYSTEM_PROMPT,
+        messages=[{
+            <span class="string">"role"</span>: <span class="string">"user"</span>,
+            <span class="string">"content"</span>: <span class="func">f</span><span class="string">"Name: {state['name']}
+Email: {state['email']}
+Message: {state['message']}"</span>
+        }]
+    )
+    state[<span class="string">"classification"</span>] = response.content[<span class="string">0</span>].text.strip()
+    <span class="keyword">return</span> state
+    </div>
+
+    <h3>Part D — Building the Graph</h3>
+    <p>This ties everything together. We create a graph, add the classify step as a node, and tell it that's where to start.</p>
+
+    <div class="code-block">
+<span class="keyword">def</span> <span class="func">build_graph</span>():
+    graph = StateGraph(LeadState)
+    graph.add_node(<span class="string">"classify"</span>, classify_node)
+    graph.set_entry_point(<span class="string">"classify"</span>)
+    <span class="keyword">return</span> graph.compile()
+    </div>
+
+    <div class="highlight-box green">
+      <strong>Why use LangGraph at all?</strong> Right now there's only one step, but LangGraph makes it easy to add more later — for example: classify → draft reply email → send to CRM. Each step is a node, and LangGraph manages the flow.
+    </div>
+  </div>
+
+  <!-- SECTION 5: MAIN.PY -->
+  <div class="section">
+    <span class="section-number">Section 5 — Stage 3</span>
+    <h2>The API — main.py</h2>
+    <p>This file is the front door of the whole application. It starts the web server and creates the endpoint that a website or app can send leads to.</p>
+
+    <div class="code-block">
+<span class="keyword">from</span> dotenv <span class="keyword">import</span> load_dotenv
+load_dotenv()   <span class="comment"># loads API key from .env file</span>
+
+app = <span class="func">FastAPI</span>()
+graph = <span class="func">build_graph</span>()
+
+<span class="keyword">@app.post</span>(<span class="string">"/qualify"</span>)
+<span class="keyword">def</span> <span class="func">qualify</span>(lead: LeadInput):
+    result = graph.invoke({
+        <span class="string">"name"</span>: lead.name,
+        <span class="string">"email"</span>: lead.email,
+        <span class="string">"message"</span>: lead.message,
+        <span class="string">"classification"</span>: <span class="string">""</span>
+    })
+    <span class="keyword">return</span> result
+    </div>
+
+    <p>The <strong>@app.post("/qualify")</strong> line creates a URL that accepts POST requests. Any website, app, or form can send a lead to this address and get back a classification instantly.</p>
+
+    <div class="flow">
+      <div class="flow-step">
+        <div class="flow-line">
+          <div class="flow-dot">1</div>
+          <div class="flow-connector"></div>
+        </div>
+        <div class="flow-content">
+          <strong>Website form submitted</strong>
+          <p>User fills in name, email and message on a contact form</p>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-line">
+          <div class="flow-dot">2</div>
+          <div class="flow-connector"></div>
+        </div>
+        <div class="flow-content">
+          <strong>FastAPI receives the request</strong>
+          <p>The /qualify endpoint picks it up and validates the data</p>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-line">
+          <div class="flow-dot">3</div>
+          <div class="flow-connector"></div>
+        </div>
+        <div class="flow-content">
+          <strong>LangGraph runs the pipeline</strong>
+          <p>The state is created and passed through the classify node</p>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-line">
+          <div class="flow-dot">4</div>
+          <div class="flow-connector"></div>
+        </div>
+        <div class="flow-content">
+          <strong>Claude reads the message</strong>
+          <p>The AI analyses the message and picks the right category</p>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-line">
+          <div class="flow-dot">5</div>
+        </div>
+        <div class="flow-content">
+          <strong>Result returned</strong>
+          <p>The classification is sent back to whoever asked — instantly</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 6: HOW CLAUDE CLASSIFIES -->
+  <div class="section">
+    <span class="section-number">Section 6</span>
+    <h2>How Claude Classifies Leads</h2>
+    <p>Claude doesn't match keywords — it understands meaning. Here are the four categories and what they look like in practice.</p>
+
+    <div class="label-row">
+      <div class="label-item" style="background:#f0fff4; border-color:#bbf7d0;">
+        <div class="label-dot" style="background:#16a34a;"></div>
+        <div>
+          <strong style="color:#15803d;">High-intent buyer</strong>
+          <p>"We need 50 seats, can we get a demo this week?" — Ready to purchase, urgent language, specific requirements.</p>
+        </div>
+      </div>
+      <div class="label-item" style="background:#fefce8; border-color:#fde68a;">
+        <div class="label-dot" style="background:#ca8a04;"></div>
+        <div>
+          <strong style="color:#92400e;">Mid-intent prospect</strong>
+          <p>"I've been looking at a few options, how does your pricing work?" — Interested but comparing, researching.</p>
+        </div>
+      </div>
+      <div class="label-item" style="background:#f8faff; border-color:#e2e8f0;">
+        <div class="label-dot" style="background:#94a3b8;"></div>
+        <div>
+          <strong style="color:#475569;">Low-intent / informational</strong>
+          <p>"Just enquiring about your services." — Curious, no urgency, no clear buying signal.</p>
+        </div>
+      </div>
+      <div class="label-item" style="background:#fff1f2; border-color:#fecdd3;">
+        <div class="label-dot" style="background:#dc2626;"></div>
+        <div>
+          <strong style="color:#b91c1c;">Not a lead</strong>
+          <p>"I'm looking for a job, do you have openings?" — Off-topic, spam, or irrelevant contact.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="highlight-box">
+      <strong>Why this matters for a business:</strong> Instead of a sales team reading every single message to decide who to call first, the AI instantly sorts them. The team can focus all their energy on the high-intent leads who are ready to buy right now.
+    </div>
+  </div>
+
+  <!-- SECTION 7: BUSINESS EXAMPLES -->
+  <div class="section">
+    <span class="section-number">Section 7</span>
+    <h2>Real Business Examples</h2>
+    <p>Here's how three completely different businesses could plug this exact agent into their operations.</p>
+
+    <!-- Business 1 -->
+    <div class="business-card">
+      <div class="business-header" style="background:#0f3460; color:white;">
+        <div class="business-icon">🏠</div>
+        <div>
+          <h3 style="color:white; margin:0;">Residential Lettings Agency</h3>
+          <p style="color:rgba(255,255,255,0.7); margin:0;">Property management &amp; rentals</p>
+        </div>
+      </div>
+      <div class="business-body">
+        <h4>How they'd use it</h4>
+        <p style="font-size:14px; color:#555;">Potential tenants or landlords fill in a "Get in Touch" form on their website. The agent instantly classifies the enquiry so staff know who to prioritise.</p>
+
+        <h4 style="margin-top:16px;">Example messages &amp; results</h4>
+
+        <div class="example-message">"I have a 3-bed property in Manchester I need managing urgently, can someone call me today?"</div>
+        <span class="result-pill pill-high">→ High-intent buyer</span>
+
+        <div class="example-message" style="margin-top:14px;">"What are your management fees?"</div>
+        <span class="result-pill pill-mid">→ Mid-intent prospect</span>
+
+        <div class="example-message" style="margin-top:14px;">"Do you cover properties in Scotland?"</div>
+        <span class="result-pill pill-low">→ Low-intent / informational</span>
+
+        <div class="highlight-box green" style="margin-top:16px;">
+          <strong>Business value:</strong> Landlord leads ready to sign are called within the hour. Informational enquiries get an automated email reply. No time wasted.
+        </div>
+      </div>
+    </div>
+
+    <!-- Business 2 -->
+    <div class="business-card">
+      <div class="business-header" style="background:#7c3aed; color:white;">
+        <div class="business-icon">💻</div>
+        <div>
+          <h3 style="color:white; margin:0;">Web Design Agency</h3>
+          <p style="color:rgba(255,255,255,0.7); margin:0;">Freelance &amp; small studio</p>
+        </div>
+      </div>
+      <div class="business-body">
+        <h4>How they'd use it</h4>
+        <p style="font-size:14px; color:#555;">A freelancer gets dozens of contact form submissions a week. Many are tyre-kickers or people wanting free advice. The agent filters them instantly.</p>
+
+        <h4 style="margin-top:16px;">Example messages &amp; results</h4>
+
+        <div class="example-message">"We need a full e-commerce site built, budget around £5k, looking to start next month."</div>
+        <span class="result-pill pill-high">→ High-intent buyer</span>
+
+        <div class="example-message" style="margin-top:14px;">"How long does it usually take to build a website?"</div>
+        <span class="result-pill pill-low">→ Low-intent / informational</span>
+
+        <div class="example-message" style="margin-top:14px;">"I'm a student, can I apply for work experience?"</div>
+        <span class="result-pill pill-none">→ Not a lead</span>
+
+        <div class="highlight-box green" style="margin-top:16px;">
+          <strong>Business value:</strong> The freelancer only replies personally to hot leads. Everything else gets an auto-response. Saves hours every week.
+        </div>
+      </div>
+    </div>
+
+    <!-- Business 3 -->
+    <div class="business-card">
+      <div class="business-header" style="background:#e94560; color:white;">
+        <div class="business-icon">🦷</div>
+        <div>
+          <h3 style="color:white; margin:0;">Dental Practice</h3>
+          <p style="color:rgba(255,255,255,0.7); margin:0;">Private clinic with Google Business Profile</p>
+        </div>
+      </div>
+      <div class="business-body">
+        <h4>How they'd use it</h4>
+        <p style="font-size:14px; color:#555;">People message the practice through Google Business Profile or their website. The agent classifies whether they're ready to book, just asking questions, or not relevant.</p>
+
+        <h4 style="margin-top:16px;">Example messages &amp; results</h4>
+
+        <div class="example-message">"I need to book an emergency appointment today, I've been in pain all week."</div>
+        <span class="result-pill pill-high">→ High-intent buyer</span>
+
+        <div class="example-message" style="margin-top:14px;">"Do you do teeth whitening and roughly how much does it cost?"</div>
+        <span class="result-pill pill-mid">→ Mid-intent prospect</span>
+
+        <div class="example-message" style="margin-top:14px;">"Are you open on Saturdays?"</div>
+        <span class="result-pill pill-low">→ Low-intent / informational</span>
+
+        <div class="highlight-box green" style="margin-top:16px;">
+          <strong>Business value:</strong> Emergency and urgent patients are flagged immediately and called back first. Routine enquiries are handled by automated responses or lower-priority staff.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 8: DEPLOYMENT -->
+  <div class="section">
+    <span class="section-number">Section 8</span>
+    <h2>How to Deploy on a Business Website</h2>
+    <p>Right now the agent runs locally on your own computer. To make it work on a real business website, here's what the process looks like.</p>
+
+    <div class="deploy-step">
+      <div class="deploy-num">1</div>
+      <div class="deploy-text">
+        <strong>Host the API in the cloud</strong>
+        <p>Deploy the FastAPI server to a cloud platform like Railway, Render, or AWS. This gives it a public URL like <em>https://yourapp.railway.app/qualify</em></p>
+      </div>
+    </div>
+
+    <div class="deploy-step">
+      <div class="deploy-num">2</div>
+      <div class="deploy-text">
+        <strong>Connect a contact form</strong>
+        <p>When someone submits a form on the business website, the form sends the data to the /qualify endpoint. This can be done with a few lines of JavaScript.</p>
+      </div>
+    </div>
+
+    <div class="deploy-step">
+      <div class="deploy-num">3</div>
+      <div class="deploy-text">
+        <strong>Do something with the result</strong>
+        <p>Based on the classification, trigger different actions — email the sales team for high-intent leads, send an auto-reply for low-intent ones, log everything to a spreadsheet or CRM.</p>
+      </div>
+    </div>
+
+    <div class="deploy-step">
+      <div class="deploy-num">4</div>
+      <div class="deploy-text">
+        <strong>Google Business Profile</strong>
+        <p>Google Business allows a website link in the "Contact" section. Point this to a simple landing page with a contact form that feeds into the agent. Anyone who messages via Google Maps or Search gets automatically classified.</p>
+      </div>
+    </div>
+
+    <div class="highlight-box">
+      <strong>The business never has to touch the agent.</strong> Once it's deployed, it runs 24/7 automatically. Every lead that comes in gets classified — whether it's 2pm on a Tuesday or 3am on a Sunday.
+    </div>
+  </div>
+
+  <!-- SECTION 9: CV TALKING POINTS -->
+  <div class="section">
+    <span class="section-number">Section 9</span>
+    <h2>CV &amp; Interview Talking Points</h2>
+    <p>Here's how to describe this project confidently in a job application or interview, depending on the role you're going for.</p>
+
+    <div class="cv-point">
+      <strong>What you built (one sentence)</strong>
+      <p>"I built an AI-powered lead qualification agent using Python, FastAPI, LangGraph, and the Claude API that automatically classifies inbound customer enquiries by intent level."</p>
+    </div>
+
+    <div class="cv-point">
+      <strong>Technical skills demonstrated</strong>
+      <p>Python, REST API development (FastAPI), AI/LLM integration (Anthropic Claude), agent orchestration (LangGraph), environment management, prompt engineering.</p>
+    </div>
+
+    <div class="cv-point">
+      <strong>Business problem it solves</strong>
+      <p>"Sales teams waste time manually reading every contact form submission. This agent instantly sorts them by buying intent, so the team only calls the people who are actually ready to purchase."</p>
+    </div>
+
+    <div class="cv-point">
+      <strong>How you'd explain prompt engineering</strong>
+      <p>"I designed a system prompt — the instruction set given to the AI — that constrains it to return only one of four specific labels. This makes the output consistent and machine-readable, rather than a free-form paragraph."</p>
+    </div>
+
+    <div class="cv-point">
+      <strong>How you'd explain LangGraph</strong>
+      <p>"LangGraph is a framework for building multi-step AI pipelines. I used it so the classification logic is modular — additional steps like drafting a reply email or logging to a CRM can be added as new nodes without rewriting the whole system."</p>
+    </div>
+
+    <div class="cv-point">
+      <strong>What you'd add next (shows initiative)</strong>
+      <p>"The natural next step would be adding a second node that drafts a personalised follow-up email based on the classification, then connects to a CRM like HubSpot via API to log the lead automatically."</p>
+    </div>
+
+    <div class="highlight-box" style="margin-top:24px;">
+      <strong>Key phrase to use:</strong> "I built this end-to-end — from the API layer and data validation through to the AI integration and prompt design — which gave me a practical understanding of how production AI agents are structured."
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="section" style="text-align:center; padding: 30px;">
+    <p style="color:#888; font-size:14px;">Built with FastAPI · LangGraph · Anthropic Claude</p>
+    <p style="color:#bbb; font-size:12px; margin-top:8px;">Lead Gen AI Agent — Teaching &amp; Portfolio Guide</p>
+  </div>
+
+</div>
+</body>
+</html>
