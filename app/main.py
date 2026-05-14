@@ -3,8 +3,8 @@ import requests
 import anthropic
 from datetime import datetime, timezone
 from dotenv import load_dotenv
-from fastapi import FastAPI, Form, HTTPException
-from fastapi.responses import JSONResponse
+from fastapi import FastAPI, Form, HTTPException, Query
+from fastapi.responses import JSONResponse, FileResponse
 import openpyxl
 from openpyxl import load_workbook
 
@@ -16,6 +16,8 @@ PUSHOVER_API_TOKEN = os.getenv("PUSHOVER_API_TOKEN")
 PUSHOVER_USER_KEY = os.getenv("PUSHOVER_USER_KEY")
 # On Render set this to /data/leads.xlsx (persistent disk mount point)
 LEADS_FILE_PATH = os.getenv("LEADS_FILE_PATH", "leads.xlsx")
+# Secret token to protect the leads download endpoint
+DOWNLOAD_TOKEN = os.getenv("DOWNLOAD_TOKEN")
 
 HEADERS = [
     "Timestamp", "First Name", "Last Name", "Business Name",
@@ -149,3 +151,17 @@ def submit(
         pass
 
     return JSONResponse(content={"status": "ok"})
+
+
+@app.get("/download-leads")
+def download_leads(token: str = Query(...)):
+    # Check the token matches the secret set in environment variables
+    if token != DOWNLOAD_TOKEN:
+        raise HTTPException(status_code=403, detail="Forbidden")
+    if not os.path.exists(LEADS_FILE_PATH):
+        raise HTTPException(status_code=404, detail="No leads file found yet")
+    return FileResponse(
+        LEADS_FILE_PATH,
+        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        filename="leads.xlsx"
+    )
