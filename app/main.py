@@ -1,5 +1,6 @@
 import os
 import requests
+import anthropic
 from datetime import datetime, timezone
 from dotenv import load_dotenv
 from fastapi import FastAPI, Form, HTTPException
@@ -20,6 +21,42 @@ HEADERS = [
     "Timestamp", "First Name", "Last Name", "Business Name",
     "Sector", "Service Interested In", "Message", "Email", "Mobile",
 ]
+
+# Anthropic client for spam filtering
+ai_client = anthropic.Anthropic()
+
+SPAM_FILTER_PROMPT = """You are a spam filter for FlintAgentic, an AI automation agency for small businesses.
+
+Classify the following form submission as either "spam" or "genuine".
+
+SPAM includes:
+- Outbound sales pitches (people trying to sell their own services such as web design, SEO, development, marketing, etc.)
+- Job applications or requests for employment
+- Off-topic messages unrelated to enquiring about AI automation services
+
+GENUINE includes:
+- Small business owners interested in AI automation, lead capture, or enquiry handling
+- Questions about FlintAgentic's services, pricing, or capabilities
+- Businesses wanting a demo or consultation
+
+Respond with ONLY one word: spam or genuine"""
+
+
+def is_spam(message: str, business_name: str = "") -> bool:
+    """Returns True if the submission looks like spam, False if it's a genuine lead."""
+    response = ai_client.messages.create(
+        model="claude-sonnet-4-5",
+        max_tokens=10,
+        system=SPAM_FILTER_PROMPT,
+        messages=[
+            {
+                "role": "user",
+                "content": f"Business: {business_name}\nMessage: {message}"
+            }
+        ]
+    )
+    result = response.content[0].text.strip().lower()
+    return result == "spam"
 
 
 def get_or_create_workbook():
@@ -51,7 +88,7 @@ def log_to_excel(data: dict):
 
 
 def send_pushover(data: dict):
-    # Pushover notification sent for every new enquiry
+    # Pushover notification sent for every genuine new enquiry
     requests.post(
         "https://api.pushover.net/1/messages.json",
         data={
@@ -90,6 +127,14 @@ def submit(
         "email": email,
         "mobile": mobile,
     }
+
+    # Run spam filter — silently discard if spam, no log or notification
+    try:
+        if is_spam(message, business_name):
+            return JSONResponse(content={"status": "ok"})
+    except Exception:
+        # If spam filter fails, let the lead through rather than lose it
+        pass
 
     # Log to Excel — if this fails the lead is not captured, return 500
     try:
