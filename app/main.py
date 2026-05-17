@@ -19,10 +19,8 @@ LEADS_FILE_PATH = os.getenv("LEADS_FILE_PATH", "leads.xlsx")
 # Secret token to protect the leads download endpoint
 DOWNLOAD_TOKEN = os.getenv("DOWNLOAD_TOKEN")
 
-HEADERS = [
-    "Timestamp", "First Name", "Last Name", "Business Name",
-    "Sector", "Service Interested In", "Message", "Email", "Mobile",
-]
+# Updated columns to match simplified Carrd form (Name, Email, Message only)
+HEADERS = ["Timestamp", "Name", "Email", "Message"]
 
 # Anthropic client for spam filtering
 ai_client = anthropic.Anthropic()
@@ -44,7 +42,7 @@ GENUINE includes:
 Respond with ONLY one word: spam or genuine"""
 
 
-def is_spam(message: str, business_name: str = "") -> bool:
+def is_spam(message: str) -> bool:
     """Returns True if the submission looks like spam, False if it's a genuine lead."""
     response = ai_client.messages.create(
         model="claude-sonnet-4-5",
@@ -53,7 +51,7 @@ def is_spam(message: str, business_name: str = "") -> bool:
         messages=[
             {
                 "role": "user",
-                "content": f"Business: {business_name}\nMessage: {message}"
+                "content": f"Message: {message}"
             }
         ]
     )
@@ -77,14 +75,9 @@ def log_to_excel(data: dict):
     timestamp = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
     ws.append([
         timestamp,
-        data["first_name"],
-        data["last_name"],
-        data["business_name"],
-        data["sector"],
-        data["service"],
-        data["message"],
+        data["name"],
         data["email"],
-        data["mobile"],
+        data["message"],
     ])
     wb.save(LEADS_FILE_PATH)
 
@@ -98,8 +91,7 @@ def send_pushover(data: dict):
             "user": PUSHOVER_USER_KEY,
             "title": "New Enquiry",
             "message": (
-                f"{data['first_name']}\n"
-                f"{data['last_name']}\n"
+                f"{data['name']}\n"
                 f"{data['email']}\n"
                 f"{data['message']}"
             ),
@@ -110,29 +102,19 @@ def send_pushover(data: dict):
 
 @app.post("/submit")
 def submit(
-    first_name: str = Form(...),
-    last_name: str = Form(...),
-    business_name: str = Form(...),
-    sector: str = Form(...),
-    service: str = Form(...),
-    message: str = Form(...),
+    name: str = Form(...),
     email: str = Form(...),
-    mobile: str = Form(...),
+    message: str = Form(...),
 ):
     data = {
-        "first_name": first_name,
-        "last_name": last_name,
-        "business_name": business_name,
-        "sector": sector,
-        "service": service,
-        "message": message,
+        "name": name,
         "email": email,
-        "mobile": mobile,
+        "message": message,
     }
 
     # Run spam filter — silently discard if spam, no log or notification
     try:
-        if is_spam(message, business_name):
+        if is_spam(message):
             return JSONResponse(content={"status": "ok"})
     except Exception:
         # If spam filter fails, let the lead through rather than lose it
