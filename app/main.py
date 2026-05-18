@@ -5,12 +5,21 @@ from datetime import datetime, timezone
 from dotenv import load_dotenv
 from fastapi import FastAPI, Form, HTTPException, Query
 from fastapi.responses import JSONResponse, FileResponse
+from fastapi.middleware.cors import CORSMiddleware
 import openpyxl
 from openpyxl import load_workbook
 
 load_dotenv()
 
 app = FastAPI()
+
+# Allow the Carrd site to POST to this API from the browser
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["https://www.flintagentic.co.uk", "https://flintagentic.co.uk"],
+    allow_methods=["POST", "GET"],
+    allow_headers=["*"],
+)
 
 PUSHOVER_API_TOKEN = os.getenv("PUSHOVER_API_TOKEN")
 PUSHOVER_USER_KEY = os.getenv("PUSHOVER_USER_KEY")
