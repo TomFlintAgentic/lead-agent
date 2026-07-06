@@ -54,7 +54,7 @@ Respond with ONLY one word: spam or genuine"""
 def is_spam(message: str) -> bool:
     """Returns True if the submission looks like spam, False if it's a genuine lead."""
     response = ai_client.messages.create(
-        model="claude-sonnet-4-5",
+        model="claude-haiku-4-5-20251001",
         max_tokens=10,
         system=SPAM_FILTER_PROMPT,
         messages=[
