@@ -156,3 +156,13 @@ def download_leads(token: str = Query(...)):
         media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
         filename="leads.xlsx"
     )
+
+
+@app.get("/reset-leads")
+def reset_leads(token: str = Query(...)):
+    # Check the token matches the secret set in environment variables
+    if token != DOWNLOAD_TOKEN:
+        raise HTTPException(status_code=403, detail="Forbidden")
+    if os.path.exists(LEADS_FILE_PATH):
+        os.remove(LEADS_FILE_PATH)
+    return JSONResponse(content={"status": "leads file cleared"})
